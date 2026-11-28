@@ -13,16 +13,19 @@ function custom_filename:update_status()
 end
 
 return {
+  { "folke/noice.nvim", enabled = false },
+  { "goolord/alpha-nvim", enabled = false },
   {
     "folke/snacks.nvim",
-    ---@type snacks.Config
     opts = {
-      explorer = {
-        -- your explorer configuration comes here
-        -- or leave it empty to use the default settings
-        -- refer to the configuration section below
-      },
+      bigfile = { enabled = false },
+      dashboard = { enabled = false },
+      explorer = { enabled = false },
+      indent = { enabled = true },
+      input = { enabled = false },
+      notifier = { enabled = false },
       picker = {
+        enabled = true,
         sources = {
           explorer = {
             layout = {
@@ -33,6 +36,11 @@ return {
           },
         },
       },
+      quickfile = { enabled = false },
+      scope = { enabled = false },
+      scroll = { enabled = false },
+      statuscolumn = { enabled = false },
+      words = { enabled = false },
     },
   },
   -- toggleterm
