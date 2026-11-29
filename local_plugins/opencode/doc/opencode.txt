@@ -37,7 +37,7 @@ CLI version but cannot guarantee protocol compatibility.
 2. SETUP                                                      *opencode-setup*
 
 With lazy.nvim, add the local plugin directory:
-
+>
   {
     dir = vim.fn.stdpath("config") .. "/local_plugins/opencode",
     name = "opencode",
@@ -47,6 +47,7 @@ With lazy.nvim, add the local plugin directory:
       require("opencode").setup(opts)
     end,
   }
+<
 
 For another plugin manager, add this directory to 'runtimepath' and call
 |opencode.setup()|.
@@ -55,7 +56,7 @@ For another plugin manager, add this directory to 'runtimepath' and call
 3. CONFIGURATION                                            *opencode-config*
 
 Call |opencode.setup()| with an optional `keymaps` table:
-
+>
   require("opencode").setup({
     keymaps = {
       n = {
@@ -66,6 +67,7 @@ Call |opencode.setup()| with an optional `keymaps` table:
       },
     },
   })
+<
 
 Keymaps are grouped by Neovim mode: `n` is Normal mode and `x` is Visual
 mode. Each action accepts a key string or `false` to disable it in that mode.
@@ -91,13 +93,14 @@ columns.
 5. LAUNCH OPTIONS                                              *opencode-launch*
 
 The launch command and Snacks window geometry can be customized:
-
+>
   require("opencode").setup({
     command = { "opencode", "-c", "--some-option" },
     windows = {
       split = { position = "left", width = 48 },
     },
   })
+<
 
 `command` is an argv list passed to Snacks. `windows.split` is merged with
 defaults and passed as Snacks terminal window options. Numeric values or
@@ -113,12 +116,13 @@ file and Visual selection with the TUI.
 OpenCode's CLI setting `prompt.editor` includes editor context when submitting
 a prompt. It defaults to enabled. If disabled, enable it in
 ~/.config/opencode/cli.json:
-
+>
   {
     "prompt": {
       "editor": true
     }
   }
+<
 
 The server listens only on 127.0.0.1 and stops when Neovim exits. A TUI already
 running before the bridge starts must be closed and reopened using this
@@ -142,9 +146,10 @@ Snacks terminal, bridge state, and connected TUI clients. Since the OpenCode
 editor-context protocol is internal, the check cannot guarantee compatibility.
 
 From the plugin/config root, run the tests with:
-
+>
   nvim --headless -u NONE -i NONE \
     -c 'luafile local_plugins/opencode/tests/run.lua' -c 'qa!'
+<
 
 ==============================================================================
  vim:tw=78:ts=8:ft=help:norl:

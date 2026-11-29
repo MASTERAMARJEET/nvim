@@ -141,6 +141,7 @@ eq(vim.fn.maparg(" zq", "n", false, true).desc, "OpenCode (right split)", "custo
 eq(vim.fn.maparg(" om", "x", false, true).desc, "Mention selection in OpenCode", "Visual-mode mapping retained")
 local terminal_call
 local focused = false
+local has_terminal = true
 local fake_terminal = {
   show = function(self)
     return self
@@ -154,7 +155,7 @@ _G.Snacks = {
   terminal = setmetatable({
     get = function(command, opts)
       terminal_call = { command = command, opts = opts }
-      return fake_terminal
+      return has_terminal and fake_terminal or nil
     end,
   }, {
     __call = function(_, command, opts)
@@ -171,7 +172,12 @@ plugin.mention_selection()
 eq(focused, true, "mention focuses OpenCode terminal")
 eq(terminal_call.opts.count, 2, "mention targets the split terminal")
 assert(bridge.status().pending_mentions > 0, "mention waits for TUI initialization")
-plugin.setup({ keymaps = { n = { open_split = false } } })
+has_terminal = false
+terminal_call = nil
+plugin.mention_selection()
+eq(terminal_call.command[1], "opencode-custom", "mention opens OpenCode when no terminal exists")
+eq(terminal_call.opts.count, 2, "new terminal uses the configured split")
+plugin.setup({ keymaps = { n = { open_split = false } }, activity = { enabled = false } })
 eq(next(vim.fn.maparg(" zq", "n", false, true)), nil, "setup replaces prior mapping")
 bridge.stop()
 _G.Snacks = nil

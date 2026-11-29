@@ -61,13 +61,17 @@ function M.focus()
     end
   end
 end
+    return true
 
+  return false
 function M.mention_selection()
   if not editor_context.mention_selection() then
     notify_unavailable()
     return
   end
-  M.focus()
+  if not M.focus() then
+    M.open_split()
+  end
 end
 
 function M.setup(opts)
