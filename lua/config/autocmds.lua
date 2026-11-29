@@ -14,3 +14,18 @@ vim.api.nvim_create_autocmd("FileType", {
     vim.diagnostic.enable(false, { bufnr = args.buf })
   end,
 })
+
+local function set_document_code_highlights()
+  -- Give examples a subtle surface so they read as code without straying
+  -- from Arctic's dark palette. Keep foregrounds inherited for syntax colors.
+  local code_bg = "#252735"
+  for _, group in ipairs({ "helpExample", "markdownCodeBlock", "@markup.raw.block" }) do
+    vim.api.nvim_set_hl(0, group, { bg = code_bg })
+  end
+end
+
+vim.api.nvim_create_autocmd("ColorScheme", {
+  group = vim.api.nvim_create_augroup("document_code_highlights", { clear = true }),
+  callback = set_document_code_highlights,
+})
+set_document_code_highlights()
