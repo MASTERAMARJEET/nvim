@@ -13,6 +13,14 @@ function custom_filename:update_status()
 end
 
 return {
+  {
+    "nvim-lualine/lualine.nvim",
+    opts = function(_, opts)
+      table.insert(opts.sections.lualine_x, function()
+        return require("opencode").statusline()
+      end)
+    end,
+  },
   { "folke/noice.nvim", enabled = false },
   { "goolord/alpha-nvim", enabled = false },
   {
