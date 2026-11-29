@@ -1,4 +1,5 @@
 local editor_context = require("opencode.editor_context")
+local activity = require("opencode.activity")
 
 local M = {}
 local defaults = {
@@ -16,6 +17,10 @@ local defaults = {
         return math.min(math.floor(win:parent_size().width / split_count), 100)
       end,
     },
+  },
+  activity = {
+    enabled = true,
+    interval = 2000,
   },
 }
 local default_keymaps = {
@@ -59,11 +64,11 @@ function M.focus()
         end
       end)
     end
-  end
-end
     return true
-
+  end
   return false
+end
+
 function M.mention_selection()
   if not editor_context.mention_selection() then
     notify_unavailable()
@@ -74,11 +79,24 @@ function M.mention_selection()
   end
 end
 
+function M.activity()
+  return activity.status()
+end
+
+function M.statusline()
+  return activity.statusline()
+end
+
 function M.setup(opts)
   opts = opts or {}
   local launch_opts = vim.deepcopy(opts)
   launch_opts.keymaps = nil
   config = vim.tbl_deep_extend("force", vim.deepcopy(defaults), launch_opts)
+  if config.activity.enabled then
+    activity.start(config.command[1], config.activity.interval)
+  else
+    activity.stop()
+  end
   local keymaps = vim.tbl_deep_extend("force", vim.deepcopy(default_keymaps), opts.keymaps or {})
 
   for _, mapping in ipairs(installed_keymaps) do

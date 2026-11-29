@@ -124,7 +124,9 @@ eq(extract(buf, 2, 1, 2, 3, "v"), "界", "Unicode byte-column selection")
 -- Repeated setup removes only this plugin's prior mappings; custom launch
 -- configuration is accepted without starting a terminal.
 vim.g.mapleader = " "
-plugin.setup()
+plugin.setup({ activity = { enabled = false } })
+eq(plugin.activity().active, false, "activity starts idle")
+eq(plugin.statusline(), "", "statusline is empty while idle")
 eq(next(vim.fn.maparg("go", "n", false, true)), nil, "no Normal-mode operator mapping")
 eq(next(vim.fn.maparg("go", "x", false, true)), nil, "no Visual-mode operator mapping")
 eq(next(vim.fn.maparg(" oO", "n", false, true)), nil, "no floating-window mapping")
@@ -133,6 +135,7 @@ eq(vim.fn.maparg(" om", "x", false, true).desc, "Mention selection in OpenCode",
 plugin.setup({
   command = { "opencode-custom", "--cwd" },
   windows = { split = { position = "left", width = 42 } },
+  activity = { enabled = false },
   keymaps = {
     n = { open_split = "<leader>zq" },
   },

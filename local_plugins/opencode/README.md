@@ -10,6 +10,7 @@ mentions to the TUI prompt without submitting them.
 - Open `opencode -c` in a right split.
 - Share the active file and Visual selection with the TUI as editor context.
 - Insert the selected file/range into the TUI prompt without submitting.
+- Expose active OpenCode sessions for statusline integrations.
 - Configure or disable each default keymap.
 
 ## Requirements
@@ -121,6 +122,29 @@ require("opencode").setup({
 `windows.split` is merged with the defaults and passed as the Snacks terminal
 `win` options. Snacks supports numeric or callback geometry.
 
+## Agent activity and statuslines
+
+The plugin polls OpenCode's active-session API through the `opencode api`
+command (every two seconds by default). This reports active sessions from the
+OpenCode service, including child sessions used by subagents. Set
+`activity.enabled = false` to disable polling, or configure
+`activity.interval` in milliseconds.
+
+Activity is exposed independently of lualine, so any statusline can use it:
+
+```lua
+local opencode = require("opencode")
+
+opencode.statusline() -- "" when idle; an indicator while any session is active
+opencode.activity()   -- { active = boolean, count = number, sessions = table }
+```
+
+The plugin emits the `User` autocmd `OpenCodeActivityChanged` when the
+active-session count changes. Its `data` contains the same status table
+returned by `opencode.activity()`. Other statusline plugins can register a
+refresh handler for this event. The lualine integration in this config is one
+consumer of this public API.
+
 ## Editor context
 
 When either terminal mapping starts OpenCode, the plugin starts a loopback
@@ -172,6 +196,8 @@ selection extraction, and launch/keymap configuration.
 require("opencode").setup(opts)
 require("opencode").open_split()
 require("opencode").mention_selection()
+require("opencode").activity()
+require("opencode").statusline()
 ```
 
 `setup()` installs the configured keymaps. `mention_selection()` adds a native
