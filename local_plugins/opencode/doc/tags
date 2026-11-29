@@ -1,0 +1,10 @@
+opencode-config	opencode.txt	/*opencode-config*
+opencode-contents	opencode.txt	/*opencode-contents*
+opencode-editor-context	opencode.txt	/*opencode-editor-context*
+opencode-health	opencode.txt	/*opencode-health*
+opencode-launch	opencode.txt	/*opencode-launch*
+opencode-overview	opencode.txt	/*opencode-overview*
+opencode-selection	opencode.txt	/*opencode-selection*
+opencode-setup	opencode.txt	/*opencode-setup*
+opencode-usage	opencode.txt	/*opencode-usage*
+opencode.nvim	opencode.txt	/*opencode.nvim*

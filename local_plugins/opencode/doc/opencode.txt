@@ -1,0 +1,150 @@
+*opencode.nvim*  Local Neovim integration for the OpenCode TUI
+
+==============================================================================
+CONTENTS                                                    *opencode-contents*
+
+  1. Overview ............................................. |opencode-overview|
+  2. Setup ................................................ |opencode-setup|
+  3. Configuration ........................................ |opencode-config|
+  4. Usage ................................................ |opencode-usage|
+  5. Launch options ....................................... |opencode-launch|
+  6. Editor context ....................................... |opencode-editor-context|
+  7. Selection behavior ................................... |opencode-selection|
+  8. Health and tests ..................................... |opencode-health|
+
+==============================================================================
+1. OVERVIEW                                                *opencode-overview*
+
+This plugin launches `opencode -c` in a Snacks terminal and connects the
+OpenCode TUI to Neovim through OpenCode's native editor-context WebSocket.
+
+It can share the active file and selection as editor context, or insert a
+native file/range mention into the TUI prompt. Mentions are not submitted
+automatically.
+
+Requirements:
+  - Neovim 0.10 or newer (LuaJIT and vim.uv)
+  - OpenCode CLI (`opencode`) on $PATH
+  - snacks.nvim with its terminal module enabled
+  - An OpenCode build supporting the editor-context WebSocket exposed through
+    OPENCODE_EDITOR_SSE_PORT
+
+There is no stable minimum OpenCode version: the editor-context protocol is
+internal, not a versioned public API. |opencode-health| reports the detected
+CLI version but cannot guarantee protocol compatibility.
+
+==============================================================================
+2. SETUP                                                      *opencode-setup*
+
+With lazy.nvim, add the local plugin directory:
+
+  {
+    dir = vim.fn.stdpath("config") .. "/local_plugins/opencode",
+    name = "opencode",
+    dependencies = { "folke/snacks.nvim" },
+    opts = { keymaps = {} },
+    config = function(_, opts)
+      require("opencode").setup(opts)
+    end,
+  }
+
+For another plugin manager, add this directory to 'runtimepath' and call
+|opencode.setup()|.
+
+==============================================================================
+3. CONFIGURATION                                            *opencode-config*
+
+Call |opencode.setup()| with an optional `keymaps` table:
+
+  require("opencode").setup({
+    keymaps = {
+      n = {
+        open_split = "<leader>oo",
+      },
+      x = {
+        mention_selection = "<leader>om",
+      },
+    },
+  })
+
+Keymaps are grouped by Neovim mode: `n` is Normal mode and `x` is Visual
+mode. Each action accepts a key string or `false` to disable it in that mode.
+
+Options:
+  keymaps.n.open_split            Normal: open right-side split. <leader>oo
+  keymaps.x.mention_selection     Visual: mention selection. <leader>om
+
+==============================================================================
+4. USAGE                                                    *opencode-usage*
+
+  <leader>oo       [Normal] Open or toggle OpenCode in a right split.
+  <leader>om       [Visual] Add the selected file range to the prompt.
+
+Mention mappings focus the OpenCode terminal input. If the split is not open,
+it is launched; a mention sent before the TUI connects is queued until
+initialization.
+
+The split width is calculated from the number of tiled windows, capped at 100
+columns.
+
+==============================================================================
+5. LAUNCH OPTIONS                                              *opencode-launch*
+
+The launch command and Snacks window geometry can be customized:
+
+  require("opencode").setup({
+    command = { "opencode", "-c", "--some-option" },
+    windows = {
+      split = { position = "left", width = 48 },
+    },
+  })
+
+`command` is an argv list passed to Snacks. `windows.split` is merged with
+defaults and passed as Snacks terminal window options. Numeric values or
+Snacks-supported callbacks can be used for geometry.
+
+==============================================================================
+6. EDITOR CONTEXT                                  *opencode-editor-context*
+
+When this plugin launches OpenCode, it starts a loopback WebSocket server and
+passes its port using `OPENCODE_EDITOR_SSE_PORT`. The server shares the active
+file and Visual selection with the TUI.
+
+OpenCode's CLI setting `prompt.editor` includes editor context when submitting
+a prompt. It defaults to enabled. If disabled, enable it in
+~/.config/opencode/cli.json:
+
+  {
+    "prompt": {
+      "editor": true
+    }
+  }
+
+The server listens only on 127.0.0.1 and stops when Neovim exits. A TUI already
+running before the bridge starts must be closed and reopened using this
+plugin's keymaps to receive the bridge environment.
+
+==============================================================================
+7. SELECTION BEHAVIOR                                        *opencode-selection*
+
+Visual characterwise, linewise, and blockwise selections are extracted with
+Neovim buffer byte columns, including UTF-8 text. The native at_mentioned
+message represents a line range rather than exact columns, so a partial-line
+selection mentions its containing line. A one-line range is sent with
+lineStart equal to lineEnd; its prompt rendering depends on the OpenCode TUI
+version.
+
+==============================================================================
+8. HEALTH AND TESTS                                            *opencode-health*
+
+Run `:checkhealth opencode` to inspect the Neovim version, OpenCode CLI,
+Snacks terminal, bridge state, and connected TUI clients. Since the OpenCode
+editor-context protocol is internal, the check cannot guarantee compatibility.
+
+From the plugin/config root, run the tests with:
+
+  nvim --headless -u NONE -i NONE \
+    -c 'luafile local_plugins/opencode/tests/run.lua' -c 'qa!'
+
+==============================================================================
+ vim:tw=78:ts=8:ft=help:norl:
