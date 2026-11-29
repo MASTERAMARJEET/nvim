@@ -79,7 +79,7 @@ function M.statusline()
   if not status.active then
     return ""
   end
-  return ("󰚩 OpenCode%s"):format(status.count > 1 and (" ×" .. status.count) or "")
+  return ("OpenCode ⟳%s"):format(status.count > 1 and (" ×" .. status.count) or "")
 end
 
 function M.start(command, interval)
