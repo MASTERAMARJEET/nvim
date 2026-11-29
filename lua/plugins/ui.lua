@@ -28,9 +28,18 @@ return {
         enabled = true,
         sources = {
           explorer = {
+            auto_close = true,
             layout = {
+              preset = "sidebar",
+              preview = false,
               layout = {
-                position = "right",
+                position = "float",
+                width = 40,
+                height = 0,
+                row = 0,
+                col = function(win)
+                  return win:parent_size().width - 40
+                end,
               },
             },
           },
