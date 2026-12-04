@@ -16,6 +16,16 @@ return {
   {
     "nvim-lualine/lualine.nvim",
     opts = function(_, opts)
+      vim.g.trouble_lualine = false
+      for i = #opts.sections.lualine_c, 1, -1 do
+        local component = opts.sections.lualine_c[i]
+        if
+          type(component) == "table"
+          and (component[1] == "navic" or (type(component[1]) == "function" and component.cond))
+        then
+          table.remove(opts.sections.lualine_c, i)
+        end
+      end
       table.insert(opts.sections.lualine_x, function()
         return require("opencode").statusline()
       end)

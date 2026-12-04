@@ -4,6 +4,7 @@
 
 local options = {
   backup = false, -- creates a backup file
+  autoread = true, -- reload files changed outside Neovim when safe
   cmdheight = 1, -- more space in the neovim command line for displaying messages
   laststatus = 3, -- common statusline for all windows
   -- winbar = "%f%m",
@@ -65,8 +66,17 @@ local options = {
   wildmode = "longest:full,full", -- Command-line completion mode
   winminwidth = 5, -- Minimum window width
 }
+
+local local_options = {
+  autoread = true, -- reload files changed outside Neovim when safe
+}
+
 vim.opt.shortmess:append("c")
 
 for k, v in pairs(options) do
   vim.opt[k] = v
+end
+
+for k, v in pairs(local_options) do
+  vim.opt_local[k] = v
 end
